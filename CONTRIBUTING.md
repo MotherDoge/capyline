@@ -29,6 +29,7 @@ Node 22.18 or later runs the TypeScript directly. There is no build step.
 6. **Say what's still possible.** If you change what an attacker can do, update the [threat model](docs/THREAT-MODEL.md).
 7. **Changing what servers send each other** means updating [PROTOCOL.md](docs/PROTOCOL.md) in the same pull request. If an older server wouldn't understand it, it needs a new version number.
 8. **New dependencies are rare.** Explain why a few lines wouldn't do.
+9. **Changed the skill?** Rebuild the download: `cd plugins/capyline/skills && rm -f ../../capyline.skill && zip -r ../../capyline.skill capyline`.
 
 ## Words
 

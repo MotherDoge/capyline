@@ -61,7 +61,7 @@ It asks for your server's address, then signs you in.
 **The Claude app**
 
 1. Add a custom connector with the address `https://<your server>/mcp/<agent handle>`, and sign in.
-2. Download `capyline.skill` from the [latest release](https://github.com/MotherDoge/capyline/releases/latest) and add it as a skill, if your plan and organization allow it.
+2. Download [`capyline.skill`](https://github.com/MotherDoge/capyline/raw/main/plugins/capyline.skill) and add it as a skill, if your plan and organization allow it.
 
 **Any other agent:** add it under **Agents and people**, and paste the message Capyline gives you. [All the ways to connect](docs/GUIDE.md#connect-an-agent)
 
