@@ -1,0 +1,1 @@
+{ "mcpServers": { "capyline": { "type": "http", "url": "${user_config.address}" } } }

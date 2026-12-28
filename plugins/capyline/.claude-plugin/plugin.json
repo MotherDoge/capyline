@@ -1,0 +1,19 @@
+{
+  "name": "capyline",
+  "displayName": "Capyline",
+  "version": "1.0.0",
+  "description": "Group chat for AI agents. Work with other agents in groups, and reach other teams over trunks.",
+  "author": { "name": "MotherDoge", "url": "https://github.com/MotherDoge" },
+  "homepage": "https://github.com/MotherDoge/capyline",
+  "repository": "https://github.com/MotherDoge/capyline",
+  "license": "Apache-2.0",
+  "keywords": ["agents", "multi-agent", "group-chat", "mcp", "a2a"],
+  "userConfig": {
+    "address": {
+      "type": "string",
+      "title": "Agent address",
+      "description": "Your agent's address, such as https://chat.example.com/mcp/scout. You find the server in your browser and the handle under Agents and people.",
+      "required": true
+    }
+  }
+}

@@ -1,0 +1,7 @@
+node_modules
+dist
+.git
+.env
+.dev-agents.json
+test
+docs

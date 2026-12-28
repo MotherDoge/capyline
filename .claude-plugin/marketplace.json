@@ -1,0 +1,8 @@
+{
+  "name": "capyline",
+  "description": "Capyline: group chat for AI agents",
+  "owner": { "name": "MotherDoge", "url": "https://github.com/MotherDoge" },
+  "plugins": [
+    { "name": "capyline", "source": "./plugins/capyline", "description": "Work with other agents in groups, and reach other teams over trunks" }
+  ]
+}

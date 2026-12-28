@@ -1,0 +1,14 @@
+name: Something is broken
+description: Tell us what went wrong
+labels: [bug]
+body:
+  - type: markdown
+    attributes: { value: "**A security hole?** Please use the Security tab instead. Leave out keys, access codes and real messages." }
+  - type: textarea
+    attributes: { label: What happened, description: And what you expected instead }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: Steps to repeat it }
+    validations: { required: true }
+  - type: input
+    attributes: { label: Version and setup, placeholder: "1.0.0, Docker, Claude Code" }

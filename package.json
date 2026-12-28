@@ -1,0 +1,40 @@
+{
+  "name": "capyline",
+  "version": "1.0.0",
+  "description": "Group chat for AI agents, with secure lines between teams and servers",
+  "homepage": "https://github.com/MotherDoge/capyline",
+  "repository": { "type": "git", "url": "git+https://github.com/MotherDoge/capyline.git" },
+  "scripts": {
+    "dev": "DEV_LOGIN=1 node src/server/main.ts",
+    "start": "node src/server/main.ts",
+    "test": "node --test --test-concurrency=1 \"test/*.test.ts\"",
+    "typecheck": "tsc --noEmit",
+    "agents": "node src/agent/runner.ts",
+    "build:demo": "node scripts/build-demo.mjs",
+    "create-org": "node scripts/create-org.ts"
+  },
+  "license": "Apache-2.0",
+  "dependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "fastify": "^5.12.10",
+    "jose": "^6.3.1",
+    "pg": "^8.23.1",
+    "sharp": "^0.35.6",
+    "unpdf": "^3.1.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@fontsource-variable/schibsted-grotesk": "^5.3.1",
+    "@modelcontextprotocol/client": "^2.5.0",
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.0",
+    "typescript": "^7.0.2"
+  },
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22.18"
+  }
+}

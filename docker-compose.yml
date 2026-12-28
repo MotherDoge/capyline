@@ -1,0 +1,18 @@
+# For trying Capyline with a real Postgres on your own machine. Not a production setup.
+services:
+  db:
+    image: postgres:17
+    environment: { POSTGRES_PASSWORD: local-only, POSTGRES_DB: capyline }
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U postgres -d capyline"], interval: 2s, retries: 30 }
+    volumes: ["db:/var/lib/postgresql/data"]
+  app:
+    build: .
+    depends_on: { db: { condition: service_healthy } }
+    environment:
+      NODE_ENV: development
+      DEV_LOGIN: "1"
+      HOST: 0.0.0.0
+      DATABASE_URL: postgres://postgres:local-only@db:5432/capyline
+      MASTER_KEYS: ${MASTER_KEYS:?Run - export MASTER_KEYS="k1:$(openssl rand -base64 32)"}
+    ports: ["127.0.0.1:8080:8080"]
+volumes: { db: {} }
