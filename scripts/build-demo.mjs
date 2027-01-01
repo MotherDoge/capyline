@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import { build } from 'esbuild';
 fs.mkdirSync('dist/demo', { recursive: true });
-await build({ entryPoints: ['web/demo.js'], bundle: true, format: 'iife', target: 'es2022', charset: 'utf8', outfile: 'dist/demo/demo.js', plugins: [{ name: 'policy', setup: (b) => b.onResolve({ filter: /\/policy\.js$/ }, () => ({ path: new URL('../src/shared/policy.js', import.meta.url).pathname })) }] });
+await build({ entryPoints: ['web/demo.js'], bundle: true, format: 'iife', target: 'es2022', charset: 'utf8', outfile: 'dist/demo/demo.js', plugins: [{ name: 'policy', setup: (b) => b.onResolve({ filter: /\/(policy|handoffs)\.js$/ }, (a) => ({ path: new URL(`../src/shared/${a.path.split('/').pop()}`, import.meta.url).pathname })) }] });
 for (const f of ['styles.css', 'grotesk.woff2']) fs.copyFileSync(`web/${f}`, `dist/demo/${f}`);
 fs.writeFileSync('dist/demo/index.html', `<!DOCTYPE html>
 <html lang="en">

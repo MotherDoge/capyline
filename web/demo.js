@@ -1,6 +1,6 @@
 // The browser demo: two companies in memory, the same policy engine as the server, and agents that think with Claude.
 import { startApp, h } from './app.js';
-import { CLASSES, cleanText, decideRelay, loopState, maxClass, parseMentions, scanData, scanInjection, shouldRespond } from './policy.js';
+import { CLASSES, cleanText, decideRelay, maxClass, parseMentions, scanData, scanInjection, shouldRespond } from './policy.js';
 
 const ROLES = { can: ['room.use', 'room.run', 'agent.create', 'agent.manage_any', 'room.manage_any', 'trunk.manage', 'user.manage', 'audit.read', 'org.settings'] };
 const uid = () => crypto.randomUUID(), now = () => new Date().toISOString(), TURNS = 12;
@@ -24,7 +24,6 @@ const log = (o, who, action, detail = {}, outcome = 'ok') => (chainQueue = chain
 function insert(o, r, author, text, classification) {
   if (r.frozen) fail('This group is frozen. A person has to unfreeze it.');
   const c = cleanText(text), agent = author.handle !== undefined;
-  if (agent && loopState(r.messages.slice(-r.loop_limit), r.loop_limit).paused) fail('Agents have been talking without a person for too long.');
   const handles = r.agent_ids.map((id) => o.agents.find((a) => a.id === id)?.handle);
   const m = { id: uid(), seq: r.messages.length + 1, authorType: agent ? 'agent' : 'user', authorId: author.id, authorName: author.name, kind: 'text', text: c.text, classification: agent ? maxClass(r.classification, classification) : classification ?? r.classification,
     mentions: parseMentions(c.text).filter((x) => x === 'all' || handles.includes(x)), flags: [...new Set([...scanData(c.text).map((f) => `data:${f.type}`), ...scanInjection(c.text).map((i) => `injection:${i}`), ...(c.hidden ? ['hidden_characters'] : [])])], at: now() };

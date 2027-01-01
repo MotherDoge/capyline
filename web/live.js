@@ -8,7 +8,7 @@ const store = { get(k) { try { return localStorage.getItem(`tl-${k}`); } catch {
 const noise = (n) => Array.from({ length: n }, () => NOISE[(Math.random() * NOISE.length) | 0]).join('');
 export const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
-export function liveUi({ h, api, me, S, draw, toast, dialog, field, attempt, rerender }) {
+export function liveUi({ h, api, me, S, draw, toast, dialog, field, attempt, rerender, changed = () => {} }) {
   const quiet = () => matchMedia('(prefers-reduced-motion: reduce)').matches || store.get('effects') === 'off';
   let live = {}; // group: who is working there
   const reveals = new Map(), seen = new Map(); // message id: its reveal; group: messages already shown
@@ -64,6 +64,7 @@ export function liveUi({ h, api, me, S, draw, toast, dialog, field, attempt, rer
       if (stick) t.scrollTop = t.scrollHeight;
     }
     const say = document.querySelector('.typing'), room = document.querySelector('.live-zone')?.dataset.room;
+    changed();
     if (say && room) say.textContent = working(room).map((a) => `${a.name} ${LABEL[a.state] ?? 'is working'}`).join('. ');
   }
   setInterval(() => { if (Object.values(live).some((l) => l.some((a) => Date.parse(a.until) <= Date.now()))) { for (const k of Object.keys(live)) live[k] = working(k); paintZones(); } }, 4000);
@@ -106,13 +107,13 @@ export function liveUi({ h, api, me, S, draw, toast, dialog, field, attempt, rer
   function arriving(m) { const r = reveals.get(m.id); if (!r?.fresh) return false; r.fresh = false; return true; }
 
   // ---------- read ticks ----------
-  function ticks(m, room, last) {
+  function ticks(m, room) {
     if (!room || m.authorType !== 'user' || m.authorId !== me.user.id || !room.agent_seen) return null;
     const name = (id) => S().agents.find((a) => a.id === id)?.name ?? 'An agent';
     const read = room.agent_seen.filter((x) => Number(x.read) >= m.seq), done = room.agent_seen.filter((x) => Number(x.handled) >= m.seq);
     const state = done.length ? 'done' : read.length ? 'read' : 'sent';
     const words = { sent: 'Sent. No agent has read it yet', read: `Read by ${read.map((x) => name(x.id)).join(', ')}`, done: `Read by ${read.map((x) => name(x.id)).join(', ')}. Handled by ${done.map((x) => name(x.id)).join(', ')}` }[state];
-    return { mark: h('span', { class: `tick ${state}`, title: words, 'aria-label': words, role: 'img' }, state === 'sent' ? '✓' : '✓✓'), line: last && state !== 'sent' && h('p', { class: 'receipt' }, words.replace('Handled by', 'Answered or done:')) };
+    return { mark: h('span', { class: `tick ${state}`, title: words, 'aria-label': words, role: 'img' }, state === 'sent' ? '✓' : '✓✓') };
   }
 
   // ---------- voice notes ----------
@@ -212,5 +213,5 @@ export function liveUi({ h, api, me, S, draw, toast, dialog, field, attempt, rer
 
   const effects = () => h('label', { class: 'check', for: 'fx' }, h('input', { type: 'checkbox', id: 'fx', checked: store.get('effects') !== 'off', onchange: (e) => { store.set('effects', e.target.checked ? 'on' : 'off'); draw(); } }), 'Typing effects on this device');
 
-  return { face, avatarDialog, setLive, setAll, zone, arrived, text, arriving, ticks, mic, recorder, recording, voiceCards, effects };
+  return { face, working, avatarDialog, setLive, setAll, zone, arrived, text, arriving, ticks, mic, recorder, recording, voiceCards, effects };
 }

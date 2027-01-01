@@ -12,7 +12,7 @@ import { open, seal, sha256, newToken, type KeyProvider } from './crypto.ts';
 import { audit, verifyChain, type AuditInput } from './audit.ts';
 import { AppError, can, denied, missing, type Actor, type AgentActor, type Perm, type UserActor } from './types.ts';
 import { checkWakeUrl, extraHeaders, send, sign, wakeBody } from './wake.ts';
-import { classRank, cleanText, decideRelay, loopState, maxClass, parseMentions, scanData, scanInjection, shouldRespond } from '../shared/policy.js';
+import { classRank, cleanText, decideRelay, maxClass, parseMentions, scanData, scanInjection, shouldRespond } from '../shared/policy.js';
 
 /** 👀 means "working on it". From an agent, any other one settles the message. */
 export const REACTIONS = ['👍', '👎', '❤️', '😂', '🎉', '👀', '✅'] as const;
@@ -556,10 +556,6 @@ export class Service {
       const [{ n }] = await tx.q(`SELECT count(*)::int n FROM messages WHERE author_id = $1 AND created_at > now() - interval '1 hour'`, [actor.id]);
       if (n >= HOURLY_POSTS) throw new AppError(429, 'rate_limited', `Limit of ${HOURLY_POSTS} messages an hour reached.`);
     }
-    if (actor.type === 'agent') {
-      const recent = await tx.q(`SELECT author_type AS "authorType", kind FROM messages WHERE room_id = $1 ORDER BY seq DESC LIMIT $2`, [roomId, room.loop_limit]);
-      if (loopState(recent.reverse(), room.loop_limit).paused) throw new AppError(429, 'loop_limit', 'Agents have been talking without a person for too long. Wait for someone to reply.');
-    }
     // Agents may raise a message's sensitivity. Only a person may lower it.
     const cls = actor.type === 'agent' ? maxClass(room.classification, m.classification) : m.classification ?? room.classification;
     const handles = (await tx.q(`SELECT a.handle FROM room_members m JOIN agents a ON a.id = m.agent_id WHERE m.room_id = $1`, [roomId])).map((r) => r.handle);
@@ -1099,7 +1095,7 @@ export class Service {
       const rooms = await tx.q(`SELECT r.id, r.name, r.router_id, r.classification, r.frozen, r.loop_limit, r.brief, r.next_seq - 1 AS last_seq, me.read_seq, me.user_id IS NOT NULL AS joined,
           ARRAY(SELECT agent_id FROM room_members WHERE room_id = r.id AND agent_id IS NOT NULL) AS agent_ids,
           ARRAY(SELECT user_id FROM room_members WHERE room_id = r.id AND user_id IS NOT NULL) AS user_ids,
-          (SELECT coalesce(json_agg(json_build_object('id', agent_id, 'read', read_seq, 'handled', handled_seq)), '[]') FROM room_members WHERE room_id = r.id AND agent_id IS NOT NULL) AS agent_seen
+          (SELECT coalesce(json_agg(json_build_object('id', agent_id, 'read', read_seq, 'handled', handled_seq, 'done', done_seqs, 'joined', joined_at)), '[]') FROM room_members WHERE room_id = r.id AND agent_id IS NOT NULL) AS agent_seen
         FROM rooms r LEFT JOIN room_members me ON me.room_id = r.id AND me.user_id = $1 ORDER BY r.created_at`, [actor.id]);
       const visible = rooms.filter((r) => r.joined || can(actor, 'room.manage_any') || can(actor, 'audit.read'));
       for (const r of visible) r.brief = r.brief && r.joined ? open(await this.#dek(tx, 'orgs', actor.orgId), r.brief, `brief:${r.id}`).toString() : null;
@@ -1114,7 +1110,7 @@ export class Service {
         if (!sameSide(me, behind.get(a.agent_id)!)) continue;
         const text = open(await this.#dek(tx, 'orgs', actor.orgId), a.body, `approval:${a.id}`).toString();
         const { goal, ...group } = a.type === 'group' ? JSON.parse(text) : { goal: text }, rules = a.type === 'rules' ? await this.docs.proposal(tx, actor, JSON.parse(text)) : undefined;
-        approvals.push({ id: a.id, type: a.type, roomId: a.room_id, trunkId: a.trunk_id, agent: a.agent, classification: a.classification, reasons: a.reasons, at: iso(a.created_at),
+        approvals.push({ id: a.id, type: a.type, roomId: a.room_id, trunkId: a.trunk_id, agent: a.agent, agentId: a.agent_id, classification: a.classification, reasons: a.reasons, at: iso(a.created_at),
           text: rules?.text ?? goal as string, images: pictures.images.get(a.id) ?? [], files: pictures.files.get(a.id) ?? [], ...(rules ? { rules } : {}), ...(a.type === 'group' ? { group: group as { name: string; routerId: string; memberIds: string[] } } : {}), drawsOn: await this.#drawsOn(tx, actor.orgId, a) });
       }
       // Agents that were given a message and have not dealt with it.

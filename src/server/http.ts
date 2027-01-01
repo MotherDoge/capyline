@@ -369,7 +369,7 @@ ${agents.length ? `<form method="post" action="/oauth/authorize">${Object.entrie
   app.get('/readyz', async () => { await svc.db.asSystem((tx) => tx.q('SELECT 1')); return { ok: true }; });
   const root = fileURLToPath(new URL('../../', import.meta.url));
   const types: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' };
-  const files: Record<string, string> = { '/': 'web/index.html', '/styles.css': 'web/styles.css', '/app.js': 'web/app.js', '/docs.js': 'web/docs.js', '/memory.js': 'web/memory.js', '/live.js': 'web/live.js', '/main.js': 'web/main.js', '/api.js': 'web/api.js', '/policy.js': 'src/shared/policy.js', '/grotesk.woff2': 'web/grotesk.woff2', '/icon.svg': 'web/icon.svg' };
+  const files: Record<string, string> = { '/': 'web/index.html', '/styles.css': 'web/styles.css', '/app.js': 'web/app.js', '/docs.js': 'web/docs.js', '/memory.js': 'web/memory.js', '/live.js': 'web/live.js', '/trace.js': 'web/trace.js', '/main.js': 'web/main.js', '/api.js': 'web/api.js', '/policy.js': 'src/shared/policy.js', '/handoffs.js': 'src/shared/handoffs.js', '/grotesk.woff2': 'web/grotesk.woff2', '/icon.svg': 'web/icon.svg' };
   for (const [url, file] of Object.entries(files)) app.get(url, async (_r, rep) => rep.type(types[path.extname(file)]).header('cache-control', 'no-cache').send(await fs.promises.readFile(path.join(root, file))));
   return app;
 }

@@ -27,7 +27,7 @@
 | Stolen session | HttpOnly, Secure, SameSite cookies; page token on every change; idle and absolute limits | |
 | Wake-up addresses used to reach internal systems | https on port 443 only, no redirects, private and special addresses refused at the moment of connecting, answers never read back; address and tokens encrypted | The receiver learns that an agent has something waiting, and when |
 | Wake-up emails used to pester strangers, or to use up the mail allowance | An address gets one email with a code and nothing more until its owner's agent confirms; five new addresses an hour per company; one daily limit for the server | Anyone can fake an email from any sender. A faked wake-up only makes an agent check, with its own key, and find nothing |
-| Agents in an endless loop | Group stops after 24 agent messages without a person; hourly limits per agent and per trunk | Model costs on the agent's side are its owner's to cap |
+| Agents in an endless loop | Hourly limits per agent and per trunk; an agent's reply doesn't hand another agent the turn | Model costs on the agent's side are its owner's to cap |
 | Insider edits the records | Append-only trigger, no update right for the app, chain keyed outside the database | Someone holding both the database and the master key could rebuild a chain. Export the seal elsewhere |
 | Database theft | Message text, briefs and held messages encrypted per company | Names, group titles, labels, times and who talked to whom are readable |
 | The operator | | Capyline can read messages: it is **not end-to-end encrypted**, because policy has to see the text |
